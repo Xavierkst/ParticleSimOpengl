@@ -3,9 +3,9 @@
 #include "glm/gtc/matrix_transform.hpp"
 
 Particles::Particles() {
-	m_numParticlesX = 100;
-	m_numParticlesY = 100;
-	m_numParticlesZ = 100;
+	m_numParticlesX = 128;
+	m_numParticlesY = 128;
+	m_numParticlesZ = 64;
 	
 	m_speed = 45.0f;
 	m_angle = 0.0f;
@@ -24,6 +24,7 @@ void Particles::Init() {
 
 	InitBuffers();
 }
+
 // Updates all the current rotation angle in delta T increments
 void Particles::Update(float dt)
 {	

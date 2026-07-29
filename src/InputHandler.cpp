@@ -2,44 +2,51 @@
 
 // allow for controls editting by user
 InputHandler::InputHandler(GLFWwindow* win) {
-	buttonW = new MoveCommand(FORWARD);
-	buttonA = new MoveCommand(LEFT);
-	buttonS = new MoveCommand(BACKWARD);
-	buttonD = new MoveCommand(RIGHT);
-	buttonE = new MoveCommand(UP);
-	buttonQ = new MoveCommand(DOWN);
-	buttonEsc = new CloseWinCommand(win);
-	buttonSpace = new JumpCommand();
-	noButton = new NoCommand();
+	buttonW = std::make_unique<MoveCommand>(FORWARD);
+	buttonA = std::make_unique<MoveCommand>(LEFT);
+	buttonS = std::make_unique<MoveCommand>(BACKWARD);
+	buttonD = std::make_unique<MoveCommand>(RIGHT);
+	buttonE = std::make_unique<MoveCommand>(UP);
+	buttonQ = std::make_unique<MoveCommand>(DOWN);
+	buttonEsc   = std::make_unique<CloseWinCommand>(win);
+	buttonSpace = std::make_unique<JumpCommand>();
+	noButton    = std::make_unique<NoCommand>();
                                 
 	mixVal = .0f;
 	blinn = false;
 }
 
-void InputHandler::processInput(GLFWwindow* window, std::vector<Command*>& cmds, Particles& particles, Shader* shaderProg) {
+void InputHandler::processInput(GLFWwindow* window, Camera& camActor, float deltaT, Particles& particles, Shader* shaderProg) {
 	if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
-		cmds.push_back(buttonEsc);
+		buttonEsc->execute(camActor, deltaT);
 	}
 	if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) {
-		cmds.push_back(buttonW);
+		// cmds.push_back(*buttonW);
+		buttonW->execute(camActor, deltaT);
 	}
 	if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) {
-		cmds.push_back(buttonA);
+		//cmds.push_back(*buttonA);
+		buttonA->execute(camActor, deltaT);
 	}
 	if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) {
-		cmds.push_back(buttonS);
+		// cmds.push_back(*buttonS);
+		buttonS->execute(camActor, deltaT);
 	}
 	if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) {
-		cmds.push_back(buttonD);
+		// cmds.push_back(*buttonD);
+		buttonD->execute(camActor, deltaT);
 	}
 	if (glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS) {
-		cmds.push_back(buttonE);
+		// cmds.push_back(*buttonE);
+		buttonE->execute(camActor, deltaT);
 	}
 	if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS) {
-		cmds.push_back(buttonQ);
+		// cmds.push_back(*buttonQ);
+		buttonQ->execute(camActor, deltaT);
 	}
 	if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS) {
-		cmds.push_back(buttonSpace);
+		// cmds.push_back(*buttonSpace);
+		buttonSpace->execute(camActor, deltaT);
 	}
 	if (glfwGetKey(window, GLFW_KEY_B) == GLFW_PRESS) {
 		if (shaderProg) {
@@ -81,15 +88,9 @@ void InputHandler::processInput(GLFWwindow* window, std::vector<Command*>& cmds,
 		particles.togglePause(false);
 	}
 	// Apply gravity on the player always
-	// cmds.push_back(noButton);
+	// cmds.push_back(*noButton);
+	// noButton->execute(camActor, deltaT);
 }
 
 InputHandler::~InputHandler() {
-	delete buttonW;
-	delete buttonA;
-	delete buttonS;
-	delete buttonD;
-	delete buttonEsc;
-	delete buttonSpace;
-	delete noButton;
 }

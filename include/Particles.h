@@ -23,7 +23,6 @@ private:
 	void RenderParticles(const glm::vec3& blkHolePos1, const glm::vec3& blkHolePos2, const glm::mat4& viewProj);
 	void ExecuteComputeShader(const glm::vec3& blkHolePos1, const glm::vec3& blkHolePos2);
 	
-	ParticlesTechnique m_pTech;
 	int m_numParticlesX = 0;
 	int m_numParticlesY = 0;
 	int m_numParticlesZ = 0;

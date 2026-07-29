@@ -23,18 +23,19 @@ enum CameraMovement {
 
 class Camera {
 private: 
-	glm::vec3 camPos, camFront, camUp, worldUp, camRight;
-	float velo;
-	float veloY = 0.0f;
-	float gravity;
-	float fov;
-	float nearPlane;
-	float farPlane;
-	double pitch;
-	double yaw;
-	bool grounded;
-	int scrWidth;
-	int scrHeight;
+	glm::vec3 m_camPos, m_camFront, m_camUp, m_worldUp, m_camRight;
+	glm::mat4 m_MatProj;
+	float m_velo;
+	float m_veloY = 0.0f;
+	float m_gravity;
+	float m_fov;
+	float m_nearPlane;
+	float m_farPlane;
+	double m_pitch;
+	double m_yaw;
+	bool m_grounded;
+	int m_scrWidth;
+	int m_scrHeight;
 
 	// Takes current yaw and pitch angles and converts it to a cam front/cam dir vector
 	void updateCameraVectors();
@@ -54,6 +55,7 @@ public:
 	bool isGrounded() const;
 
 	glm::mat4 getViewMatrix() const;
+	glm::mat4 getProjMatrix() const;
 	glm::mat4 getViewProjMatrix() const;
 	glm::vec3 getPos() const;
 	glm::vec3 getFront() const;

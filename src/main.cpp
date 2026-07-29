@@ -23,6 +23,7 @@ unsigned int LoadCubemap(std::vector<std::string>& faces);
 void renderScene(Shader shader, bool cullFront);
 void renderQuad();
 void renderCube();
+void checkFPS();
 
 void APIENTRY glDebugOutput(GLenum source, GLenum type, unsigned int id, GLenum severity, GLsizei length, const char *message, const void *userParam);
 
@@ -256,6 +257,7 @@ int main() {
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
+
 	// Set all 4 border sides to contain farthest distance possible so that they'll never be in shadow
 	// in the frag shader shadow calculations
 	float bordColor[] = { 1.0, 1.0, 1.0, 1.0 };
@@ -268,9 +270,6 @@ int main() {
 	glReadBuffer(GL_NONE);
 	glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
-	// store button commands, process them, and clear out at the end of the frame
-	std::vector<Command*> cmds;
-	glm::vec3 lightPos(-2.0, 4.0, -1.0f);
 	Particles particles;
 	particles.Init();
 	
@@ -278,20 +277,8 @@ int main() {
 		float currentFrame = static_cast<float>(glfwGetTime());
 		deltaTime = currentFrame - lastFrame;
 		lastFrame = currentFrame;
-		// Print FPS every 500 frames
-		if (fCounter < 500) {
-			fCounter++;
-		} else {
-			std::cout << "FPS: " << 1 / deltaTime << std::endl;
-			fCounter = 0;
-		}
-		
-		// Process key/mouse input
-		inputHandler.processInput(window, cmds, particles, &blinnPhongShader);
-		for (auto& cmd : cmds) {
-			cmd->execute(camActor, deltaTime);
-		}
-		cmds.clear();
+		checkFPS();	
+		inputHandler.processInput(window, camActor, deltaTime, particles, &blinnPhongShader);
 
 		glClearColor(1.0f, 1.0f, 1.0f, 0.0f);
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -301,7 +288,6 @@ int main() {
 		particles.Update(deltaTime);
 		particles.Render(camActor.getViewProjMatrix());
 
-        // glfw: swap buffers and poll IO events (keys pressed/released, mouse moved etc.)
 		glfwSwapBuffers(window);
 		glfwPollEvents(); 
 	}
@@ -593,3 +579,10 @@ void APIENTRY glDebugOutput(GLenum source,
     std::cout << std::endl;
 }
 
+void checkFPS() {
+	if (fCounter == 500) {
+		std::cout << "FPS: " << 1 / deltaTime << std::endl;
+		fCounter = 0;
+	} 
+	fCounter++;
+}
