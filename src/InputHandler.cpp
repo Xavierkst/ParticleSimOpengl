@@ -11,7 +11,6 @@ InputHandler::InputHandler(GLFWwindow* win) {
 	buttonEsc   = std::make_unique<CloseWinCommand>(win);
 	buttonSpace = std::make_unique<JumpCommand>();
 	noButton    = std::make_unique<NoCommand>();
-                                
 	mixVal = .0f;
 	blinn = false;
 }
@@ -21,31 +20,24 @@ void InputHandler::processInput(GLFWwindow* window, Camera& camActor, float delt
 		buttonEsc->execute(camActor, deltaT);
 	}
 	if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) {
-		// cmds.push_back(*buttonW);
 		buttonW->execute(camActor, deltaT);
 	}
 	if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) {
-		//cmds.push_back(*buttonA);
 		buttonA->execute(camActor, deltaT);
 	}
 	if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) {
-		// cmds.push_back(*buttonS);
 		buttonS->execute(camActor, deltaT);
 	}
 	if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) {
-		// cmds.push_back(*buttonD);
 		buttonD->execute(camActor, deltaT);
 	}
 	if (glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS) {
-		// cmds.push_back(*buttonE);
 		buttonE->execute(camActor, deltaT);
 	}
 	if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS) {
-		// cmds.push_back(*buttonQ);
 		buttonQ->execute(camActor, deltaT);
 	}
 	if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS) {
-		// cmds.push_back(*buttonSpace);
 		buttonSpace->execute(camActor, deltaT);
 	}
 	if (glfwGetKey(window, GLFW_KEY_B) == GLFW_PRESS) {
@@ -87,9 +79,6 @@ void InputHandler::processInput(GLFWwindow* window, Camera& camActor, float delt
 	if (glfwGetKey(window, GLFW_KEY_O) == GLFW_PRESS) {
 		particles.togglePause(false);
 	}
-	// Apply gravity on the player always
-	// cmds.push_back(*noButton);
-	// noButton->execute(camActor, deltaT);
 }
 
 InputHandler::~InputHandler() {

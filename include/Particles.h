@@ -17,9 +17,7 @@ public:
 
 private:
 	void InitBuffers();
-	// Give the initial positions to be sent over as SSBOs in the GPU
 	void ComputePositions(std::vector<glm::vec4>& positions);
-	// Draw the particles and black hole cores
 	void RenderParticles(const glm::vec3& blkHolePos1, const glm::vec3& blkHolePos2, const glm::mat4& viewProj);
 	void ExecuteComputeShader(const glm::vec3& blkHolePos1, const glm::vec3& blkHolePos2);
 	

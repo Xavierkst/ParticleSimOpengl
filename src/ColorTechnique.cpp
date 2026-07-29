@@ -23,8 +23,8 @@ bool ColorTechnique::Init() {
 		return false;
 	}
 	
-	m_WVPLoc = GetUniformLocation("WVPMatrix"); // or gWVP in the OG case
-	m_colorLoc = GetUniformLocation("Color"); // or gColor in OG case
+	m_WVPLoc = GetUniformLocation("WVPMatrix");
+	m_colorLoc = GetUniformLocation("Color");
 
 	return true;
 }

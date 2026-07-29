@@ -6,8 +6,8 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 #include <glm/gtc/matrix_transform.hpp>
-#include "stb_image.h"
 
+#include "stb_image.h"
 #include "Point.h"
 #include "Shader.h"
 #include "Camera.h"
@@ -90,68 +90,10 @@ int main() {
 		glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DONT_CARE, 0, nullptr, GL_TRUE);
 	}
 
-	float planeVertices[] = {
-		// positions            // normals         // texcoords
-         25.0f, -0.5f,  25.0f,  0.0f, 1.0f, 0.0f,  25.0f,  0.0f,
-        -25.0f, -0.5f,  25.0f,  0.0f, 1.0f, 0.0f,   0.0f,  0.0f,
-        -25.0f, -0.5f, -25.0f,  0.0f, 1.0f, 0.0f,   0.0f, 25.0f,
-
-         25.0f, -0.5f,  25.0f,  0.0f, 1.0f, 0.0f,  25.0f,  0.0f,
-        -25.0f, -0.5f, -25.0f,  0.0f, 1.0f, 0.0f,   0.0f, 25.0f,
-         25.0f, -0.5f, -25.0f,  0.0f, 1.0f, 0.0f,  25.0f, 25.0f
-    };
-
 	struct Matrices {
 		glm::mat4 view;
 		glm::mat4 proj;
 	};
-
-	glEnable(GL_MULTISAMPLE);
-
-	Shader blinnPhongShader("shaders/blinnPhong/blinnPhong.vert", "shaders/blinnPhong/blinnPhong.frag");
-	Shader screenShader("shaders/screen.vert", "shaders/screen.frag");
-	Shader shadowMapShader("shaders/shadowMap/shadowMap.vert", "shaders/shadowMap/shadowMap.frag");
-	// Shader bpShadowShader("bphongShadow.vert", "bphongShadow.frag");
-
-	unsigned int woodTex = LoadTexture("assets/textures/wood.png");
-
-	unsigned int planeVBO;
-	glGenBuffers(1, &planeVBO);
-	glGenVertexArrays(1, &planeVAO);
-	glBindVertexArray(planeVAO);
-	glBindBuffer(GL_ARRAY_BUFFER, planeVBO);
-	glBufferData(GL_ARRAY_BUFFER, sizeof(planeVertices), planeVertices, GL_STATIC_DRAW);
-	glEnableVertexAttribArray(0);
-	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), 0);
-	glEnableVertexAttribArray(1);
-	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*) (3* sizeof(float)));
-	glEnableVertexAttribArray(2);
-	glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*) (6* sizeof(float)));
-	glBindVertexArray(0);
-
-	unsigned int fbo;
-	glGenFramebuffers(1, &fbo);
-	glBindFramebuffer(GL_FRAMEBUFFER, fbo);
-	unsigned int numSamples = 4;
-	// Attach 2D multisample texture image as the color buffer (but with higher resolution)
-	unsigned int fbTex;
-	glGenTextures(1, &fbTex);
-	glBindTexture(GL_TEXTURE_2D_MULTISAMPLE, fbTex);
-	// alloc space for this texture obj on GPU
-	glTexImage2DMultisample(GL_TEXTURE_2D_MULTISAMPLE, numSamples, GL_RGB, SCR_WIDTH, SCR_HT, GL_TRUE);
-	glBindTexture(GL_TEXTURE_2D_MULTISAMPLE, 0);
-	// attach this texture obj to framebuffer obj
-	glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D_MULTISAMPLE, fbTex, 0);
-
-	// Create a renderbuffer object that can represent depth, stencil, depth + stencil, or color buffer (the multisampled versions)
-	unsigned int rbo;
-	glGenRenderbuffers(1, &rbo);
-	glBindRenderbuffer(GL_RENDERBUFFER, rbo);
-	// Alloc space for the depth+stencil buffers in the currently bound renderbuff obj
-	glRenderbufferStorageMultisample(GL_RENDERBUFFER, numSamples, GL_DEPTH24_STENCIL8, SCR_WIDTH, SCR_HT);
-	glBindRenderbuffer(GL_RENDERBUFFER, 0);
-	// attach this renderbuffer obj to framebuffer obj
-	glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, rbo);
 
 	if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
         cout << "ERROR::FRAMEBUFFER:: Framebuffer is not complete!" << endl;
@@ -165,109 +107,8 @@ int main() {
 	// bind the ubo to the same index: block index 2
 	glBindBufferRange(GL_UNIFORM_BUFFER, 2, ubo, 0, sizeof(Matrices));
 
-	// get the uniform block location in each shader and bind it to an index
-	unsigned int blinnPhongIdx = glGetUniformBlockIndex(blinnPhongShader.ID, "Matrices");
-	glUniformBlockBinding(blinnPhongShader.ID, blinnPhongIdx, 2);
-	// unsigned int shadowMapIdx = glGetUniformBlockIndex(shadowMapShader.ID, "Matrices");
-	// glUniformBlockBinding(shadowMapShader.ID, shadowMapIdx, 2);
-
-	// Generate another FBO attached with a color buffer of the same dimensions, in order to blit 
-	// the multisampled 2D texture (down-res), which allows us to perform post-processing on the 
-	// rendered scene before ending up as the final pixels on display.
-	unsigned int interFBO;
-	glGenFramebuffers(1, &interFBO);
-	glBindFramebuffer(GL_FRAMEBUFFER, interFBO);
-	unsigned int interTex;
-	glGenTextures(1, &interTex);
-	glBindTexture(GL_TEXTURE_2D, interTex);
-	// This color buffer remains empty for now --hence NULL
-	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, SCR_WIDTH, SCR_HT, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-	// bind the tex ID to the framebuffer as a color attachment
-	glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, interTex, 0);
-
-	unsigned int interRBO;
-	glGenRenderbuffers(1, &interRBO);
-	glBindRenderbuffer(GL_RENDERBUFFER, interRBO);
-	glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, SCR_WIDTH, SCR_HT);
-	// attach this renderbuffer obj to framebuffer obj
-	glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, interRBO);
-	glBindRenderbuffer(GL_RENDERBUFFER, 0);
-
 	if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
         cout << "ERROR::FRAMEBUFFER:: Framebuffer is not complete!" << endl;
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
-
-	screenShader.use();
-	screenShader.setInt("quadTex", 0);
-
-	blinnPhongShader.use();
-	blinnPhongShader.setFloat("pointLights[0].constant", 1.0f);
-	blinnPhongShader.setFloat("pointLights[0].linear", 0.09f);
-	blinnPhongShader.setFloat("pointLights[0].quadratic", 0.032f);
-	blinnPhongShader.setVec4("pointLights[0].position", glm::vec4(0.0f,.0f,.0f,1.0f));
-	blinnPhongShader.setVec3("pointLights[0].ambient", glm::vec3(0.05f));
-	blinnPhongShader.setVec3("pointLights[0].diffuse", glm::vec3(1.0f));
-	blinnPhongShader.setVec3("pointLights[0].specular", glm::vec3(0.3f));
-	blinnPhongShader.setInt("mat.texture_diffuse0", 0);
-
-	// COMPUTE SHADER result -- Create image object (as a texture)
-	unsigned int compShaderTexture;
-	unsigned int TEXTURE_WIDTH = 1000, TEXTURE_HEIGHT = 1000;
-	glGenTextures(1, &compShaderTexture);
-	glActiveTexture(GL_TEXTURE0);
-	glBindTexture(GL_TEXTURE_2D, compShaderTexture);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA32F, TEXTURE_WIDTH, TEXTURE_HEIGHT, 0, GL_RGBA, GL_FLOAT, NULL);
-	glBindImageTexture(0, compShaderTexture, 0, GL_FALSE, 0, GL_READ_WRITE, GL_RGBA32F); // bind 32f texture to tex ID
-
-	Shader compShader("shaders/computeShader/compShader.comp"); // Cr8 shader program and attach shader ID to it
-
-	// mini shadow map fbo and depth attachment
-	unsigned int msfbo, mdepthMap;
-	glGenFramebuffers(1, &msfbo);
-	glGenTextures(1, &mdepthMap);
-	glBindTexture(GL_TEXTURE_2D, mdepthMap);
-	glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, SHADOW_WIDTH, SHADOW_HT, 0, GL_DEPTH_COMPONENT, GL_FLOAT, NULL);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-
-	glBindFramebuffer(GL_FRAMEBUFFER, msfbo);
-	glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, mdepthMap, 0);
-	// specify that this fbo doesn't hold or write to a color attachment
-	glDrawBuffer(GL_NONE);
-	glReadBuffer(GL_NONE);
-	glBindFramebuffer(GL_FRAMEBUFFER, 0);
-
-	// shadow map fbo and depth attachment
-	unsigned int sfbo, depthMap;
-	glGenFramebuffers(1, &sfbo);
-	glGenTextures(1, &depthMap);
-	glBindTexture(GL_TEXTURE_2D, depthMap);
-	glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, SHADOW_WIDTH, SHADOW_HT, 0, GL_DEPTH_COMPONENT, GL_FLOAT, NULL);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
-
-	// Set all 4 border sides to contain farthest distance possible so that they'll never be in shadow
-	// in the frag shader shadow calculations
-	float bordColor[] = { 1.0, 1.0, 1.0, 1.0 };
-	glTexParameterfv(GL_TEXTURE_2D, GL_TEXTURE_BORDER_COLOR, bordColor);
-
-	glBindFramebuffer(GL_FRAMEBUFFER, sfbo);
-	glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, depthMap, 0);
-	// specify that this fbo doesn't hold or write to a color attachment
-	glDrawBuffer(GL_NONE);
-	glReadBuffer(GL_NONE);
 	glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
 	Particles particles;
@@ -278,7 +119,7 @@ int main() {
 		deltaTime = currentFrame - lastFrame;
 		lastFrame = currentFrame;
 		checkFPS();	
-		inputHandler.processInput(window, camActor, deltaTime, particles, &blinnPhongShader);
+		inputHandler.processInput(window, camActor, deltaTime, particles);
 
 		glClearColor(1.0f, 1.0f, 1.0f, 0.0f);
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -292,13 +133,6 @@ int main() {
 		glfwPollEvents(); 
 	}
 
-    // optional: de-allocate all resources once they've outlived their purpose:
-	glDeleteFramebuffers(1, &fbo);
-	glDeleteFramebuffers(1, &interFBO);
-	glDeleteProgram(screenShader.ID);
-	glDeleteProgram(compShader.ID);
-
-	// glfw: terminate, clearing all previously allocated GLFW resources.
 	return 0;
 }
 
