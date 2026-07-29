@@ -14,6 +14,7 @@ bool ParticlesTechnique::Init() {
 	m_blackHole1Loc = GetUniformLocation("BHPos1");
 	m_blackHole2Loc = GetUniformLocation("BHPos2");
 	m_pauseLoc = GetUniformLocation("isPaused");
+	m_totNumParticlesLoc = GetUniformLocation("totNumParticles");
 
 	return true;
 }
@@ -25,4 +26,8 @@ void ParticlesTechnique::SetBlackHoles(const glm::vec3& pos1, const glm::vec3& p
 
 void ParticlesTechnique::SetPauseSim(const bool pause) {
 	glUniform1i(m_pauseLoc, pause);
+}
+
+void ParticlesTechnique::SetTotNumParticles(const int totNumParticles) {
+	glUniform1i(m_totNumParticlesLoc, totNumParticles);
 }

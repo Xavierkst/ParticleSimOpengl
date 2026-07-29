@@ -63,9 +63,6 @@
     <ClCompile Include="src\Command.cpp">
       <Filter>src</Filter>
     </ClCompile>
-    <ClCompile Include="src\DummyFile.cpp">
-      <Filter>src</Filter>
-    </ClCompile>
     <ClCompile Include="src\InputHandler.cpp">
       <Filter>src</Filter>
     </ClCompile>

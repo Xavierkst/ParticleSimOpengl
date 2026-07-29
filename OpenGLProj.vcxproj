@@ -158,7 +158,6 @@
     <ClCompile Include="src\Camera.cpp" />
     <ClCompile Include="src\ColorTechnique.cpp" />
     <ClCompile Include="src\Command.cpp" />
-    <ClCompile Include="src\DummyFile.cpp" />
     <ClCompile Include="src\InputHandler.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\Mesh.cpp" />

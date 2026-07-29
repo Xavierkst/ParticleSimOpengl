@@ -339,7 +339,6 @@ void mouse_callback(GLFWwindow* window, double xpos, double ypos) {
 	lastY = ypos;
 
 	camActor.ProcessMouseMovement(xOffset, yOffset);
-	lightActor.ProcessMouseMovement(xOffset, yOffset);
 }
 
 void bindArrBuffer(unsigned int& VAO, unsigned int& VBO, int* vertices) {

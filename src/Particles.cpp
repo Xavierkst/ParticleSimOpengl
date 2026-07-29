@@ -152,8 +152,10 @@ void Particles::ExecuteComputeShader(const glm::vec3& blkHolePos1, const glm::ve
 	// All particle positions and velo live in GPU and persist/get updated per dispatch job
 	m_particleTech.Enable();
 	m_particleTech.SetBlackHoles(blkHolePos1, blkHolePos2);
+	m_particleTech.SetTotNumParticles(m_totNumParticles);
+	GLuint totNumWorkGroups = (m_totNumParticles + 255) / 256; // utilize WARPS or WAVES
 
-	glDispatchCompute(m_totNumParticles, 1, 1);
+	glDispatchCompute(totNumWorkGroups, 1, 1);
 	// do not continue with reading from the buffer until the GPU is done writing(?)
 	glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT); 
 }
