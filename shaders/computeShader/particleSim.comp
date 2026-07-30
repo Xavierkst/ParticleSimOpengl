@@ -35,20 +35,21 @@ void main() {
 
 	vec3 pPos = Position[particleIdx].xyz;
 	vec3 d = BHPos1 - pPos;
-	float dist = length(d);
-	vec3 force = (BH1Gravity / (dist + softening)) * normalize(d);
+	float dist1 = length(d);
+	vec3 force = (BH1Gravity / (dist1 + softening)) * normalize(d);
 	
 	d = BHPos2 - pPos;
-	dist = length(d);
-	force += (BH2Gravity / (dist + softening)) * normalize(d);
+	float dist2 = length(d);
+	force += (BH2Gravity / (dist2 + softening)) * normalize(d);
 
 	vec3 accel = force * particleInverseMass;
 
 	// Reset all particles that stray too far back to world origin
-	if (dist >= maxDist) {
+	if (length(pPos) >= maxDist) {
 		pPos = vec3(.0, .0, .0);
 		Velocity[particleIdx] = vec4(0.0);
 	}
+
 	if (!isPaused) {
 		Position[particleIdx] = vec4(pPos + Velocity[particleIdx].xyz * deltaT + (0.5 * accel * deltaT * deltaT), 1.0f);
 		Velocity[particleIdx] = vec4(Velocity[particleIdx].xyz + accel * deltaT, 0.0f);

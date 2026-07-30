@@ -11,14 +11,14 @@
 
 class InputHandler {
 public:
-	// allow for controls editting by user
 	InputHandler(GLFWwindow* win);
 	void processInput(GLFWwindow* window, Camera& camActor, float deltaT, Particles& particles, Shader* shaderProg = nullptr);
 	~InputHandler();
-	// TODO: Add a function that manages re-mapping which button pertains to which action/command.
 	bool blinn; // toggles blinn-phong shading
+	// TODO: Add a function that manages re-mapping which button pertains to which action/command.
 
 private:
+	// allow for controls editting by user
 	std::unique_ptr<Command> buttonW;
 	std::unique_ptr<Command> buttonA;
 	std::unique_ptr<Command> buttonS;
